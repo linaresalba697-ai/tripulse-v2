@@ -1,0 +1,1157 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ff2e93" />
+    <title>TriPulse · Diario de Triatlón</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff5fa;
+        --surface: #ffffff;
+        --surface-soft: #ffe4f1;
+        --border: #f7c6de;
+        --text: #2a0e1d;
+        --muted: #7a4b63;
+        --primary: #ff2e93;
+        --primary-dark: #b80d62;
+        --primary-soft: rgba(255, 46, 147, 0.14);
+        --danger: #dc2626;
+        --shadow: 0 6px 22px rgba(184, 13, 98, 0.08);
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: calc(86px + env(safe-area-inset-bottom));
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: rgba(255, 245, 250, 0.96);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        padding: 10px 16px;
+      }
+
+      .header-row {
+        max-width: 780px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand { display: flex; align-items: center; gap: 10px; }
+      .brand-logo {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #ff2e93, #ff7ac3);
+        display: grid;
+        place-items: center;
+        box-shadow: 0 4px 12px rgba(255, 46, 147, 0.32);
+        flex: 0 0 auto;
+      }
+      .brand h1 { margin: 0; font-size: 1.12rem; }
+      .brand small { display: block; color: var(--muted); font-size: 0.74rem; }
+
+      .season-bar { display: flex; align-items: center; gap: 6px; }
+      .season-select {
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1.5px solid var(--primary);
+        background: #fff;
+        color: var(--primary-dark);
+        font-weight: 800;
+        font-size: 0.82rem;
+      }
+      .btn-add-year {
+        border: none;
+        background: var(--primary);
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.76rem;
+        padding: 7px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+      }
+
+      main { max-width: 780px; margin: 0 auto; padding: 14px 16px; }
+      .view { display: none; }
+      .view.active { display: block; }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
+      }
+      .card h2 { margin: 0 0 10px; font-size: 1.03rem; }
+      .desc { margin: 0 0 12px; color: var(--muted); font-size: 0.84rem; line-height: 1.4; }
+
+      .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+      @media (min-width: 600px) { .kpi-grid.cols-4 { grid-template-columns: repeat(4, 1fr); } }
+      .kpi {
+        background: var(--surface-soft);
+        border: 1px solid #f5b5d5;
+        border-radius: 14px;
+        padding: 11px 12px;
+      }
+      .kpi .k-label { font-size: 0.73rem; color: var(--primary-dark); font-weight: 700; }
+      .kpi .k-val { font-size: 1.28rem; font-weight: 900; margin-top: 2px; }
+      .kpi .k-sub { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+      .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      @media (max-width: 560px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+      .field { margin-bottom: 10px; }
+      label { display: block; font-size: 0.79rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+      input, select, textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        font-size: 0.92rem;
+        font-family: inherit;
+      }
+      input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); }
+
+      .disc-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+      @media (min-width: 560px) { .disc-pills { grid-template-columns: repeat(6, 1fr); } }
+      .disc-pill {
+        border: 1.5px solid var(--border);
+        background: #fff;
+        color: var(--text);
+        border-radius: 12px;
+        padding: 8px 4px;
+        font-size: 0.75rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .disc-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+      .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      button.btn {
+        border: none;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-size: 0.88rem;
+        font-weight: 800;
+        cursor: pointer;
+        font-family: inherit;
+        flex: 1;
+        min-width: 110px;
+      }
+      button.btn-primary { background: var(--primary); color: #fff; }
+      button.btn-soft { background: var(--surface-soft); color: var(--primary-dark); border: 1px solid #f5b5d5; }
+      button.btn-danger { background: #fee2e2; color: var(--danger); }
+      button.btn-sm { padding: 6px 11px; font-size: 0.78rem; min-width: auto; flex: 0 0 auto; }
+
+      .session-card {
+        border: 1px solid var(--border);
+        border-radius: 15px;
+        padding: 12px;
+        margin-bottom: 10px;
+        background: #fffdfd;
+      }
+      .session-card.featured {
+        border: 1.5px solid var(--primary);
+        background: linear-gradient(180deg, #fff0f8 0%, #ffffff 100%);
+      }
+      .session-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+      .session-title { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-weight: 800; font-size: 0.95rem; }
+      .session-meta { margin-top: 6px; font-size: 0.83rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+      .session-note { margin-top: 6px; font-size: 0.81rem; color: var(--muted); }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: var(--surface-soft);
+        color: var(--primary-dark);
+        border: 1px solid #f5b5d5;
+      }
+      .badge.swim { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+      .badge.bike-road { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+      .badge.bike-indoor { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+      .badge.run-road { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+      .badge.run-treadmill { background: #fce7f3; color: #9d174d; border-color: #fbcfe8; }
+      .badge.strength { background: #ede9fe; color: #6d28d9; border-color: #ddd6fe; }
+      .badge.star { background: var(--primary); color: #fff; border-color: var(--primary); }
+      .badge.recov { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+
+      .chart-box {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+        background: #fffdfd;
+        overflow-x: auto;
+      }
+      svg.chart { width: 100%; min-width: 520px; height: 245px; display: block; }
+
+      .tabbar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 30;
+        background: rgba(255, 255, 255, 0.96);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid var(--border);
+        padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      }
+      .tabbar-inner { max-width: 780px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .tab-btn {
+        border: none;
+        background: transparent;
+        color: var(--muted);
+        border-radius: 12px;
+        padding: 7px 4px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        cursor: pointer;
+      }
+      .tab-btn.active { color: var(--primary-dark); background: var(--primary-soft); }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(42, 14, 29, 0.5);
+        display: none;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 12px;
+      }
+      .modal-backdrop.open { display: flex; }
+      .modal-sheet {
+        width: 100%;
+        max-width: 620px;
+        max-height: 90dvh;
+        overflow-y: auto;
+        background: #fff;
+        border-radius: 22px;
+        padding: 18px;
+      }
+      .modal-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--border);
+      }
+      .modal-head h2 { margin: 0; font-size: 1.05rem; }
+      .modal-close {
+        width: 32px;
+        height: 32px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(82px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        background: var(--text);
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-weight: 700;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease;
+        z-index: 70;
+      }
+      .toast.show { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-row">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 36 36" fill="none">
+              <path d="M4 9C6.5 7 9 11 11.5 9C14 7 16.5 11 19 9C21.5 7 24 11 26.5 9C29 7 31 10 32 9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+              <rect x="6" y="13" width="10" height="6" rx="3" fill="#fff"/>
+              <rect x="20" y="13" width="10" height="6" rx="3" fill="#fff"/>
+              <path d="M16 16H20" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+              <circle cx="11" cy="16" r="1.4" fill="#ff2e93"/>
+              <circle cx="25" cy="16" r="1.4" fill="#ff2e93"/>
+              <circle cx="12" cy="27" r="4.5" stroke="#fff" stroke-width="2.2"/>
+              <circle cx="25" cy="27" r="4.5" stroke="#fff" stroke-width="2.2"/>
+              <path d="M12 27L18 22H23L25 27" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <h1>TriPulse</h1>
+            <small id="headerSubtitle">Temporada 2027 · 0 sesiones</small>
+          </div>
+        </div>
+        <div class="season-bar">
+          <select id="seasonSelect" class="season-select" aria-label="Temporada"></select>
+          <button type="button" class="btn-add-year" id="btnAddSeason">+ Año</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-train" class="view active">
+        <div class="card">
+          <div class="session-top" style="align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Resumen temporada <span id="kpiSeasonTitle">2027</span></h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNewTrain">+ Registrar entreno</button>
+          </div>
+          <div class="kpi-grid cols-4" id="trainKpis"></div>
+        </div>
+
+        <div class="card">
+          <h2>Filtrar entrenamientos</h2>
+          <div class="grid-3">
+            <div class="field">
+              <label for="fDisc">Disciplina</label>
+              <select id="fDisc">
+                <option value="all">Todas (Tri + Fuerza)</option>
+                <option value="swim">🏊 Natación</option>
+                <option value="bike_road">🚴 Bici carretera</option>
+                <option value="bike_indoor">🏠 Rodillo / Indoor</option>
+                <option value="run_road">🏃 Carrera exterior</option>
+                <option value="run_treadmill">🏃‍♀️ Cinta</option>
+                <option value="strength">🏋️ Fuerza</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fHighlight">Destacados</label>
+              <select id="fHighlight">
+                <option value="all">Todos los entrenos</option>
+                <option value="featured">⭐ Cualquier destacado</option>
+                <option value="🔥 Muy bueno">🔥 Muy bueno</option>
+                <option value="💀 Muy duro">💀 Muy duro</option>
+                <option value="⚡ Récord / Test">⚡ Récord / Test</option>
+                <option value="🧠 Gran técnica">🧠 Gran técnica</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fMonth">Mes</label>
+              <select id="fMonth"><option value="all">Todos los meses</option></select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="fSessionType">Tipo de sesión</label>
+              <select id="fSessionType">
+                <option value="all">Todos los tipos</option>
+                <option value="Rodaje / Base">Rodaje / Base</option>
+                <option value="Series / Calidad">Series / Calidad</option>
+                <option value="Tirada larga">Tirada larga</option>
+                <option value="Técnica">Técnica</option>
+                <option value="Transición / Brick">Transición / Brick</option>
+                <option value="Fuerza / Core">Fuerza / Core</option>
+                <option value="Competición / Test">Competición / Test</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fSearch">Buscar</label>
+              <input id="fSearch" type="search" placeholder="Título, vatios, inclinación, sensaciones..." />
+            </div>
+          </div>
+          <div class="desc" id="trainCountLabel" style="margin-bottom:0;"></div>
+        </div>
+
+        <div id="trainList"></div>
+      </section>
+
+      <section id="view-charts" class="view">
+        <div class="card">
+          <h2>Evolución mensual (<span id="chartSeasonLabel">2027</span>)</h2>
+          <p class="desc">Visualiza los 12 meses de la temporada activa y filtra por disciplina o métrica.</p>
+          <div class="grid-2">
+            <div class="field">
+              <label for="chartDisc">Disciplina</label>
+              <select id="chartDisc">
+                <option value="all">Todas (Triatlón + Fuerza)</option>
+                <option value="swim">🏊 Natación</option>
+                <option value="bike_road">🚴 Bici carretera</option>
+                <option value="bike_indoor">🏠 Rodillo / Indoor</option>
+                <option value="run_road">🏃 Carrera exterior</option>
+                <option value="run_treadmill">🏃‍♀️ Cinta</option>
+                <option value="strength">🏋️ Fuerza</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="chartMetric">Métrica por mes</label>
+              <select id="chartMetric">
+                <option value="count">Entrenos totales (sesiones)</option>
+                <option value="hours">Horas acumuladas</option>
+                <option value="distance">Distancia (km)</option>
+              </select>
+            </div>
+          </div>
+          <div class="chart-box">
+            <svg id="monthlyChartSvg" class="chart" viewBox="0 0 660 245" aria-label="Gráfica mensual"></svg>
+          </div>
+          <p class="desc" id="monthlyChartCaption" style="margin-top:8px;margin-bottom:0;"></p>
+        </div>
+
+        <div class="card">
+          <h2>Reparto por disciplina en la temporada</h2>
+          <div id="discBreakdown"></div>
+        </div>
+      </section>
+
+      <section id="view-recovery" class="view">
+        <div class="card">
+          <div class="session-top" style="align-items:center;margin-bottom:10px;">
+            <h2 style="margin:0;">Recuperación y cuidado (<span id="recovSeasonLabel">2027</span>)</h2>
+            <button type="button" class="btn btn-primary btn-sm" id="btnNewRecovery">+ Añadir sesión</button>
+          </div>
+          <p class="desc">Registra fisio, movilidad, estiramientos o descarga para equilibrar la carga del triatlón.</p>
+          <div class="kpi-grid cols-4" id="recovKpis"></div>
+        </div>
+
+        <div class="card">
+          <div class="field" style="margin-bottom:0;">
+            <label for="fRecovType">Filtrar tipo de recuperación</label>
+            <select id="fRecovType">
+              <option value="all">Todas las sesiones</option>
+              <option value="Fisioterapia">💆 Fisioterapia / Descarga</option>
+              <option value="Movilidad / Yoga">🧘 Movilidad / Estiramientos</option>
+              <option value="Rodillo suave / Soltar">🫧 Soltar piernas / Activa</option>
+              <option value="Hielo / Contrastes / Sauna">🧊 Contrastes / Sauna / Hielo</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="recoveryList"></div>
+      </section>
+
+      <section id="view-data" class="view">
+        <div class="card">
+          <h2>Copia de seguridad y temporadas</h2>
+          <p class="desc">
+            Datos guardados en localStorage (<code>tripulse_state_v2</code>). Exporta un JSON para tener respaldo.
+          </p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-primary" id="btnExport">⬇️ Exportar JSON</button>
+            <button type="button" class="btn btn-soft" id="btnImportTrigger">⬆️ Importar JSON</button>
+            <input id="importFile" type="file" accept=".json,application/json" style="display:none;" />
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="trainModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="trainModalTitle">Registrar entrenamiento</h2>
+          <button type="button" class="modal-close" id="btnCloseTrainModal">×</button>
+        </div>
+        <form id="trainForm">
+          <input type="hidden" id="tId" />
+          <label>Disciplina</label>
+          <div class="disc-pills" id="discSelector">
+            <button type="button" class="disc-pill active" data-disc="swim">🏊 Nado</button>
+            <button type="button" class="disc-pill" data-disc="bike_road">🚴 Carretera</button>
+            <button type="button" class="disc-pill" data-disc="bike_indoor">🏠 Rodillo</button>
+            <button type="button" class="disc-pill" data-disc="run_road">🏃 Exterior</button>
+            <button type="button" class="disc-pill" data-disc="run_treadmill">🏃‍♀️ Cinta</button>
+            <button type="button" class="disc-pill" data-disc="strength">🏋️ Fuerza</button>
+          </div>
+          <input type="hidden" id="tDisc" value="swim" />
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="tDate">Fecha</label>
+              <input id="tDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="tSessionType">Tipo de sesión</label>
+              <select id="tSessionType">
+                <option value="Rodaje / Base">Rodaje / Base</option>
+                <option value="Series / Calidad">Series / Calidad</option>
+                <option value="Tirada larga">Tirada larga</option>
+                <option value="Técnica">Técnica</option>
+                <option value="Transición / Brick">Transición / Brick</option>
+                <option value="Fuerza / Core">Fuerza / Core</option>
+                <option value="Competición / Test">Competición / Test</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tTitle">Título corto</label>
+            <input id="tTitle" type="text" required placeholder="Ej. 6x400m umbral / Sweet spot en rodillo" />
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label for="tDuration">Duración (min)</label>
+              <input id="tDuration" type="number" min="1" max="1440" required placeholder="60" />
+            </div>
+            <div class="field">
+              <label for="tDistance" id="tDistanceLabel">Distancia (km)</label>
+              <input id="tDistance" type="number" step="0.01" min="0" placeholder="Ej. 2.5" />
+            </div>
+            <div class="field">
+              <label for="tRpe">Esfuerzo RPE (1-10)</label>
+              <input id="tRpe" type="number" min="1" max="10" value="6" />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="tHighlight">Destacar entreno (opcional)</label>
+              <select id="tHighlight">
+                <option value="">Normal (sin destacar)</option>
+                <option value="🔥 Muy bueno">🔥 Muy bueno</option>
+                <option value="💀 Muy duro">💀 Muy duro</option>
+                <option value="⚡ Récord / Test">⚡ Récord / Test</option>
+                <option value="🧠 Gran técnica">🧠 Gran técnica</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="tFeeling">Sensaciones</label>
+              <select id="tFeeling">
+                <option value="😄 Fluidas">😄 Fluidas</option>
+                <option value="🙂 Normales">🙂 Normales</option>
+                <option value="😮‍💨 Fatiga acumulada">😮‍💨 Fatiga acumulada</option>
+                <option value="🦵 Piernas cargadas">🦵 Piernas cargadas</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="tNotes">Detalles clave (opcional)</label>
+            <textarea id="tNotes" rows="2" placeholder="Vatios, % inclinación, FC media, material o notas..."></textarea>
+          </div>
+
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Guardar entreno</button>
+            <button type="button" class="btn btn-danger" id="btnDeleteTrain" style="display:none;">Eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="recovModal" class="modal-backdrop" role="dialog" aria-modal="true">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <h2 id="recovModalTitle">Nueva sesión de recuperación</h2>
+          <button type="button" class="modal-close" id="btnCloseRecovModal">×</button>
+        </div>
+        <form id="recovForm">
+          <input type="hidden" id="recId" />
+          <div class="grid-2">
+            <div class="field">
+              <label for="recDate">Fecha</label>
+              <input id="recDate" type="date" required />
+            </div>
+            <div class="field">
+              <label for="recType">Tipo</label>
+              <select id="recType">
+                <option value="Fisioterapia">💆 Fisioterapia / Descarga</option>
+                <option value="Movilidad / Yoga">🧘 Movilidad / Estiramientos</option>
+                <option value="Rodillo suave / Soltar">🫧 Soltar piernas / Activa</option>
+                <option value="Hielo / Contrastes / Sauna">🧊 Contrastes / Sauna / Hielo</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="recZone">Zona trabajada</label>
+              <input id="recZone" type="text" required placeholder="Ej. Gemelos e isquios / Hombro" />
+            </div>
+            <div class="field">
+              <label for="recDuration">Duración (min)</label>
+              <input id="recDuration" type="number" min="5" max="300" required value="45" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="recNotes">Notas / Recomendación</label>
+            <textarea id="recNotes" rows="2" placeholder="Ej. Descarga previa a competición, sin molestias..."></textarea>
+          </div>
+          <div class="btn-row">
+            <button type="submit" class="btn btn-primary">Guardar sesión</button>
+            <button type="button" class="btn btn-danger" id="btnDeleteRecov" style="display:none;">Eliminar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <nav class="tabbar">
+      <div class="tabbar-inner">
+        <button type="button" class="tab-btn active" data-tab="train"><span>⚡</span><span>Entrenos</span></button>
+        <button type="button" class="tab-btn" data-tab="charts"><span>📊</span><span>Gráficas</span></button>
+        <button type="button" class="tab-btn" data-tab="recovery"><span>💆</span><span>Recuperación</span></button>
+        <button type="button" class="tab-btn" data-tab="data"><span>💾</span><span>Datos</span></button>
+      </div>
+    </nav>
+
+    <div id="toast" class="toast"></div>
+
+    <script>
+      const STORAGE_KEY = "tripulse_state_v2";
+      const MONTHS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+      const DISC_META = {
+        swim: { label: "Natación", icon: "🏊", badge: "swim", color: "#0284c7" },
+        bike_road: { label: "Bici carretera", icon: "🚴", badge: "bike-road", color: "#d97706" },
+        bike_indoor: { label: "Rodillo / Indoor", icon: "🏠", badge: "bike-indoor", color: "#ea580c" },
+        run_road: { label: "Carrera exterior", icon: "🏃", badge: "run-road", color: "#e11d48" },
+        run_treadmill: { label: "Cinta", icon: "🏃‍♀️", badge: "run-treadmill", color: "#db2777" },
+        strength: { label: "Fuerza", icon: "🏋️", badge: "strength", color: "#7c3aed" }
+      };
+
+      function migrateDisc(disc) {
+        if (disc === "bike") return "bike_road";
+        if (disc === "run") return "run_road";
+        return DISC_META[disc] ? disc : "run_road";
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("tripulse_state_v1");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.seasons)) {
+              return {
+                seasons: parsed.seasons,
+                activeSeason: parsed.activeSeason || "2027",
+                workouts: (parsed.workouts || []).map((w) => ({ ...w, disc: migrateDisc(w.disc) })),
+                recoveries: parsed.recoveries || []
+              };
+            }
+          }
+        } catch {}
+        return { seasons: ["2027"], activeSeason: "2027", workouts: [], recoveries: [] };
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      function escapeHtml(s) {
+        return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+      }
+
+      function formatHours(totalMin) {
+        const h = Math.floor(totalMin / 60);
+        const m = totalMin % 60;
+        return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
+      }
+
+      function defaultDateForSeason() {
+        const today = new Date().toISOString().slice(0, 10);
+        if (today.startsWith(state.activeSeason)) return today;
+        return `${state.activeSeason}-01-15`;
+      }
+
+      function renderSeasonSelect() {
+        const sel = document.getElementById("seasonSelect");
+        const allYears = new Set([
+          ...state.seasons,
+          ...state.workouts.map((w) => (w.date || "").slice(0, 4)).filter(Boolean),
+          ...state.recoveries.map((r) => (r.date || "").slice(0, 4)).filter(Boolean)
+        ]);
+        state.seasons = [...allYears].sort((a, b) => a.localeCompare(b));
+        if (!state.seasons.includes(state.activeSeason)) state.activeSeason = state.seasons[0] || "2027";
+        sel.innerHTML = state.seasons.map((y) => `<option value="${y}">Temp. ${y}</option>`).join("");
+        sel.value = state.activeSeason;
+      }
+
+      document.getElementById("seasonSelect").addEventListener("change", (e) => {
+        state.activeSeason = e.target.value;
+        saveState();
+      });
+
+      document.getElementById("btnAddSeason").addEventListener("click", () => {
+        const maxYear = Math.max(...state.seasons.map(Number));
+        const suggested = String(Number.isFinite(maxYear) ? maxYear + 1 : 2028);
+        const input = prompt("Escribe el año de la nueva temporada (ej. 2028):", suggested);
+        if (!input) return;
+        const clean = input.trim();
+        if (!/^\d{4}$/.test(clean)) {
+          showToast("Introduce un año válido de 4 cifras");
+          return;
+        }
+        if (!state.seasons.includes(clean)) state.seasons.push(clean);
+        state.activeSeason = clean;
+        saveState();
+        showToast(`Temporada ${clean} activada`);
+      });
+
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const tab = btn.dataset.tab;
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b === btn));
+          document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === `view-${tab}`));
+          if (tab === "charts") renderCharts();
+          if (tab === "recovery") renderRecovery();
+        });
+      });
+
+      function setModalDiscipline(disc) {
+        const clean = migrateDisc(disc);
+        document.getElementById("tDisc").value = clean;
+        document.querySelectorAll("#discSelector .disc-pill").forEach((b) => {
+          b.classList.toggle("active", b.dataset.disc === clean);
+        });
+        const distLabel = document.getElementById("tDistanceLabel");
+        const distInput = document.getElementById("tDistance");
+        if (clean === "swim") {
+          distLabel.textContent = "Distancia (km · ej. 2.5)";
+          distInput.placeholder = "2.5";
+        } else if (clean === "strength") {
+          distLabel.textContent = "Carga / Series (opcional)";
+          distInput.placeholder = "0";
+        } else if (clean === "bike_indoor") {
+          distLabel.textContent = "Distancia virtual (km)";
+          distInput.placeholder = "35";
+        } else if (clean === "run_treadmill") {
+          distLabel.textContent = "Distancia en cinta (km)";
+          distInput.placeholder = "10";
+        } else {
+          distLabel.textContent = "Distancia (km)";
+          distInput.placeholder = clean === "bike_road" ? "65" : "12";
+        }
+      }
+
+      document.querySelectorAll("#discSelector .disc-pill").forEach((btn) => {
+        btn.addEventListener("click", () => setModalDiscipline(btn.dataset.disc));
+      });
+
+      const trainModal = document.getElementById("trainModal");
+      const closeTrainModal = () => trainModal.classList.remove("open");
+      document.getElementById("btnCloseTrainModal").addEventListener("click", closeTrainModal);
+
+      function openTrainModal(item = null) {
+        document.getElementById("trainModalTitle").textContent = item ? "Editar entrenamiento" : "Registrar entrenamiento";
+        document.getElementById("tId").value = item ? item.id : "";
+        setModalDiscipline(item ? item.disc : "swim");
+        document.getElementById("tDate").value = item ? item.date : defaultDateForSeason();
+        document.getElementById("tSessionType").value = item ? item.sessionType : "Rodaje / Base";
+        document.getElementById("tTitle").value = item ? item.title : "";
+        document.getElementById("tDuration").value = item ? item.duration : "";
+        document.getElementById("tDistance").value = item && item.distance ? item.distance : "";
+        document.getElementById("tRpe").value = item ? item.rpe : 6;
+        document.getElementById("tHighlight").value = item ? item.highlight : "";
+        document.getElementById("tFeeling").value = item ? item.feeling : "😄 Fluidas";
+        document.getElementById("tNotes").value = item ? item.notes : "";
+        document.getElementById("btnDeleteTrain").style.display = item ? "inline-block" : "none";
+        trainModal.classList.add("open");
+      }
+
+      document.getElementById("btnNewTrain").addEventListener("click", () => openTrainModal(null));
+
+      document.getElementById("trainForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("tId").value || `tr-${Date.now()}`;
+        const date = document.getElementById("tDate").value;
+        const year = date.slice(0, 4);
+        if (year && !state.seasons.includes(year)) state.seasons.push(year);
+
+        const entry = {
+          id,
+          disc: migrateDisc(document.getElementById("tDisc").value),
+          date,
+          sessionType: document.getElementById("tSessionType").value,
+          title: document.getElementById("tTitle").value.trim(),
+          duration: Number(document.getElementById("tDuration").value) || 0,
+          distance: Number(document.getElementById("tDistance").value) || 0,
+          rpe: Number(document.getElementById("tRpe").value) || 5,
+          highlight: document.getElementById("tHighlight").value,
+          feeling: document.getElementById("tFeeling").value,
+          notes: document.getElementById("tNotes").value.trim()
+        };
+
+        const idx = state.workouts.findIndex((w) => w.id === id);
+        if (idx >= 0) state.workouts[idx] = entry;
+        else state.workouts.unshift(entry);
+
+        state.activeSeason = year || state.activeSeason;
+        saveState();
+        closeTrainModal();
+        showToast("Entrenamiento guardado");
+      });
+
+      document.getElementById("btnDeleteTrain").addEventListener("click", () => {
+        const id = document.getElementById("tId").value;
+        if (!id || !confirm("¿Eliminar este entrenamiento?")) return;
+        state.workouts = state.workouts.filter((w) => w.id !== id);
+        saveState();
+        closeTrainModal();
+        showToast("Entrenamiento eliminado");
+      });
+
+      const monthFilter = document.getElementById("fMonth");
+      monthFilter.innerHTML = `<option value="all">Todos los meses</option>` +
+        MONTHS.map((m, i) => `<option value="${String(i + 1).padStart(2, "0")}">${m}</option>`).join("");
+
+      ["fDisc", "fHighlight", "fMonth", "fSessionType", "fSearch"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderWorkouts);
+        document.getElementById(id).addEventListener("change", renderWorkouts);
+      });
+
+      function getSeasonWorkouts() {
+        return state.workouts.filter((w) => (w.date || "").startsWith(state.activeSeason));
+      }
+
+      function renderWorkouts() {
+        const seasonList = getSeasonWorkouts();
+        document.getElementById("kpiSeasonTitle").textContent = state.activeSeason;
+        document.getElementById("headerSubtitle").textContent = `Temporada ${state.activeSeason} · ${seasonList.length} sesiones`;
+
+        const totalMin = seasonList.reduce((acc, w) => acc + (w.duration || 0), 0);
+        const totalKm = seasonList.reduce((acc, w) => acc + (w.distance || 0), 0);
+        const featuredCount = seasonList.filter((w) => Boolean(w.highlight)).length;
+
+        document.getElementById("trainKpis").innerHTML = `
+          <div class="kpi"><div class="k-label">Sesiones</div><div class="k-val">${seasonList.length}</div><div class="k-sub">Temp. ${state.activeSeason}</div></div>
+          <div class="kpi"><div class="k-label">Tiempo total</div><div class="k-val">${formatHours(totalMin)}</div><div class="k-sub">Acumulado</div></div>
+          <div class="kpi"><div class="k-label">Distancia</div><div class="k-val">${totalKm.toFixed(1)} km</div><div class="k-sub">Nado + Bici + Pie</div></div>
+          <div class="kpi"><div class="k-label">Destacados</div><div class="k-val">⭐ ${featuredCount}</div><div class="k-sub">Sesiones clave</div></div>
+        `;
+
+        const disc = document.getElementById("fDisc").value;
+        const hl = document.getElementById("fHighlight").value;
+        const month = document.getElementById("fMonth").value;
+        const sType = document.getElementById("fSessionType").value;
+        const q = document.getElementById("fSearch").value.trim().toLowerCase();
+
+        const filtered = [...seasonList]
+          .sort((a, b) => (b.date || "").localeCompare(a.date || "") || b.id.localeCompare(a.id))
+          .filter((w) => {
+            const wDisc = migrateDisc(w.disc);
+            if (disc !== "all" && wDisc !== disc) return false;
+            if (hl === "featured" && !w.highlight) return false;
+            if (hl !== "all" && hl !== "featured" && w.highlight !== hl) return false;
+            if (month !== "all" && (w.date || "").slice(5, 7) !== month) return false;
+            if (sType !== "all" && w.sessionType !== sType) return false;
+            if (q) {
+              const hay = `${w.title} ${w.notes} ${w.sessionType} ${w.highlight} ${w.feeling}`.toLowerCase();
+              if (!hay.includes(q)) return false;
+            }
+            return true;
+          });
+
+        document.getElementById("trainCountLabel").textContent = `Mostrando ${filtered.length} de ${seasonList.length} entrenamientos en ${state.activeSeason}`;
+
+        const listEl = document.getElementById("trainList");
+        if (!filtered.length) {
+          listEl.innerHTML = `<div class="card"><p class="desc" style="margin:0;">No hay entrenamientos con estos filtros en ${state.activeSeason}. Pulsa <strong>+ Registrar entreno</strong> para añadir el primero.</p></div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((w) => {
+          const meta = DISC_META[migrateDisc(w.disc)];
+          return `
+            <div class="session-card ${w.highlight ? "featured" : ""}">
+              <div class="session-top">
+                <div class="session-title">
+                  <span class="badge ${meta.badge}">${meta.icon} ${meta.label}</span>
+                  <span>${escapeHtml(w.title)}</span>
+                  ${w.highlight ? `<span class="badge star">${escapeHtml(w.highlight)}</span>` : ""}
+                </div>
+                <small style="color:var(--muted);white-space:nowrap;">${escapeHtml(w.date)}</small>
+              </div>
+              <div class="session-meta">
+                <span>⏱️ <strong>${w.duration} min</strong></span>
+                ${w.distance > 0 ? `<span>📏 <strong>${w.distance} km</strong></span>` : ""}
+                <span class="badge">${escapeHtml(w.sessionType)}</span>
+                <span>🔥 RPE ${w.rpe}/10</span>
+                <span>${escapeHtml(w.feeling)}</span>
+              </div>
+              ${w.notes ? `<div class="session-note">${escapeHtml(w.notes)}</div>` : ""}
+              <div class="btn-row" style="margin-top:8px;">
+                <button type="button" class="btn btn-soft btn-sm" data-edit-train="${w.id}">Editar</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-edit-train]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = state.workouts.find((x) => x.id === btn.dataset.editTrain);
+            if (found) openTrainModal(found);
+          });
+        });
+      }
+
+      ["chartDisc", "chartMetric"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", renderCharts);
+      });
+
+      function renderCharts() {
+        document.getElementById("chartSeasonLabel").textContent = state.activeSeason;
+        const disc = document.getElementById("chartDisc").value;
+        const metric = document.getElementById("chartMetric").value;
+        const seasonList = getSeasonWorkouts();
+
+        const monthlyValues = Array(12).fill(0);
+        seasonList.forEach((w) => {
+          if (disc !== "all" && migrateDisc(w.disc) !== disc) return;
+          const mIdx = Number((w.date || "").slice(5, 7)) - 1;
+          if (mIdx < 0 || mIdx > 11) return;
+          if (metric === "count") monthlyValues[mIdx] += 1;
+          else if (metric === "hours") monthlyValues[mIdx] += (w.duration || 0) / 60;
+          else if (metric === "distance") monthlyValues[mIdx] += (w.distance || 0);
+        });
+
+        const svg = document.getElementById("monthlyChartSvg");
+        const maxV = Math.max(1, ...monthlyValues);
+        const barColor = disc === "all" ? "#ff2e93" : (DISC_META[disc]?.color || "#ff2e93");
+        const padL = 34, padR = 14, padT = 24, padB = 34;
+        const w = 660 - padL - padR, h = 245 - padT - padB;
+        const bw = w / 12;
+
+        let out = `<line x1="${padL}" y1="${padT + h}" x2="${padL + w}" y2="${padT + h}" stroke="#f5b5d5" stroke-width="1.5"/>`;
+        monthlyValues.forEach((val, i) => {
+          const barH = val > 0 ? Math.max(5, (val / maxV) * h) : 2;
+          const x = padL + i * bw + bw * 0.16;
+          const y = padT + h - barH;
+          const barW = bw * 0.68;
+          const labelVal = metric === "count" ? String(val) : val.toFixed(1);
+          out += `<rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${val > 0 ? barColor : "#fce7f3"}"/>`;
+          if (val > 0) {
+            out += `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" fill="#2a0e1d" font-size="11" font-weight="800">${labelVal}</text>`;
+          }
+          out += `<text x="${x + barW / 2}" y="${padT + h + 18}" text-anchor="middle" fill="#7a4b63" font-size="11" font-weight="700">${MONTHS[i]}</text>`;
+        });
+
+        svg.innerHTML = out;
+        const discName = disc === "all" ? "todas las disciplinas" : DISC_META[disc].label;
+        const metricName = metric === "count" ? "sesiones" : (metric === "hours" ? "horas" : "kilómetros");
+        document.getElementById("monthlyChartCaption").textContent = `Desglose mes a mes de ${metricName} (${discName}) en ${state.activeSeason}.`;
+
+        const breakdownEl = document.getElementById("discBreakdown");
+        const sumGroup = (keys) => {
+          const items = seasonList.filter((w) => keys.includes(migrateDisc(w.disc)));
+          const mins = items.reduce((a, b) => a + (b.duration || 0), 0);
+          const kms = items.reduce((a, b) => a + (b.distance || 0), 0);
+          return { count: items.length, mins, kms };
+        };
+
+        const renderRow = (badgeHtml, stats, extraStyle = "") => `
+          <div class="session-meta" style="padding:7px 0;border-bottom:1px solid var(--border);justify-content:space-between;${extraStyle}">
+            ${badgeHtml}
+            <span><strong>${stats.count}</strong> sesiones · ⏱️ ${formatHours(stats.mins)}${stats.kms > 0 ? ` · 📏 ${stats.kms.toFixed(1)} km` : ""}</span>
+          </div>
+        `;
+
+        const detailRows = Object.entries(DISC_META)
+          .map(([key, meta]) => renderRow(`<span class="badge ${meta.badge}">${meta.icon} ${meta.label}</span>`, sumGroup([key])))
+          .join("");
+
+        const bikeTotal = sumGroup(["bike_road", "bike_indoor"]);
+        const runTotal = sumGroup(["run_road", "run_treadmill"]);
+
+        const summaryRows = `
+          <div style="margin-top:8px;padding-top:4px;">
+            ${renderRow(`<span class="badge star">🚴 Bici total</span>`, bikeTotal, "font-weight:700;")}
+            ${renderRow(`<span class="badge star">🏃 Carrera total</span>`, runTotal, "font-weight:700;border-bottom:none;")}
+          </div>
+        `;
+
+        breakdownEl.innerHTML = detailRows + summaryRows;
+      }
+
+      const recovModal = document.getElementById("recovModal");
+      const closeRecovModal = () => recovModal.classList.remove("open");
+      document.getElementById("btnCloseRecovModal").addEventListener("click", closeRecovModal);
+
+      function openRecovModal(item = null) {
+        document.getElementById("recovModalTitle").textContent = item ? "Editar recuperación" : "Nueva sesión de recuperación";
+        document.getElementById("recId").value = item ? item.id : "";
+        document.getElementById("recDate").value = item ? item.date : defaultDateForSeason();
+        document.getElementById("recType").value = item ? item.type : "Fisioterapia";
+        document.getElementById("recZone").value = item ? item.zone : "";
+        document.getElementById("recDuration").value = item ? item.duration : 45;
+        document.getElementById("recNotes").value = item ? item.notes : "";
+        document.getElementById("btnDeleteRecov").style.display = item ? "inline-block" : "none";
+        recovModal.classList.add("open");
+      }
+
+      document.getElementById("btnNewRecovery").addEventListener("click", () => openRecovModal(null));
+      document.getElementById("fRecovType").addEventListener("change", renderRecovery);
+
+      document.getElementById("recovForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const id = document.getElementById("recId").value || `rec-${Date.now()}`;
+        const date = document.getElementById("recDate").value;
+        const year = date.slice(0, 4);
+        if (year && !state.seasons.includes(year)) state.seasons.push(year);
+
+        const entry = {
+          id,
+          date,
+          type: document.getElementById("recType").value,
+          zone: document.getElementById("recZone").value.trim(),
+          duration: Number(document.getElementById("recDuration").value) || 0,
+          notes: document.getElementById("recNotes").value.trim()
+        };
+
+        const idx = state.recoveries.findIndex((r) => r.id === id);
+        if (idx >= 0) state.recoveries[idx] = entry;
+        else state.recoveries.unshift(entry);
+
+        state.activeSeason = year || state.activeSeason;
+        saveState();
+        closeRecovModal();
+        showToast("Sesión de recuperación guardada");
+      });
+
+      document.getElementById("btnDeleteRecov").addEventListener("click", () => {
+        const id = document.getElementById("recId").value;
+        if (!id || !confirm("¿Eliminar esta sesión?")) return;
+        state.recoveries = state.recoveries.filter((r) => r.id !== id);
+        saveState();
+        closeRecovModal();
+        showToast("Sesión eliminada");
+      });
+
+      function renderRecovery() {
+        document.getElementById("recovSeasonLabel").textContent = state.activeSeason;
+        const seasonRec = state.recoveries.filter((r) => (r.date || "").startsWith(state.activeSeason));
+        const fisioCount = seasonRec.filter((r) => r.type === "Fisioterapia").length;
+        const mobCount = seasonRec.filter((r) => r.type === "Movilidad / Yoga").length;
+        const totalMin = seasonRec.reduce((a, b) => a + (b.duration || 0), 0);
+
+        document.getElementById("recovKpis").innerHTML = `
+          <div class="kpi"><div class="k-label">Total sesiones</div><div class="k-val">${seasonRec.length}</div><div class="k-sub">Temp. ${state.activeSeason}</div></div>
+          <div class="kpi"><div class="k-label">Fisioterapia</div><div class="k-val">💆 ${fisioCount}</div><div class="k-sub">Descargas</div></div>
+          <div class="kpi"><div class="k-label">Movilidad</div><div class="k-val">🧘 ${mobCount}</div><div class="k-sub">Estiramientos</div></div>
+          <div class="kpi"><div class="k-label">Tiempo cuidado</div><div class="k-val">${formatHours(totalMin)}</div><div class="k-sub">Acumulado</div></div>
+        `;
+
+        const filterType = document.getElementById("fRecovType").value;
+        const list = [...seasonRec]
+          .sort((a, b) => (b.date || "").localeCompare(a.date || ""))
+          .filter((r) => filterType === "all" || r.type === filterType);
+
+        const listEl = document.getElementById("recoveryList");
+        if (!list.length) {
+          listEl.innerHTML = `<div class="card"><p class="desc" style="margin:0;">Sin sesiones de recuperación registradas en ${state.activeSeason}.</p></div>`;
+          return;
+        }
+
+        listEl.innerHTML = list.map((r) => `
+          <div class="session-card">
+            <div class="session-top">
+              <div class="session-title">
+                <span class="badge recov">${escapeHtml(r.type)}</span>
+                <span>${escapeHtml(r.zone)}</span>
+              </div>
+              <small style="color:var(--muted);">${escapeHtml(r.date)}</small>
+            </div>
+            <div class="session-meta">
+              <span>⏱️ <strong>${r.duration} min</strong></span>
+            </div>
+            ${r.notes ? `<div class="session-note">${escapeHtml(r.notes)}</div>` : ""}
+            <div class="btn-row" style="margin-top:8px;">
+              <button type="button" class="btn btn-soft btn-sm" data-edit-rec="${r.id}">Editar</button>
+            </div>
+          </div>
+        `).join("");
+
+        listEl.querySelectorAll("[data-edit-rec]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const found = state.recoveries.find((x) => x.id === btn.dataset.editRec);
+            if (found) openRecovModal(found);
+          });
+        });
+      }
+
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ app: "TriPulse", exportedAt: new Date().toISOString(), ...state }, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `tripulse-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Backup JSON exportado");
+      });
+
+      const importInput = document.getElementById("importFile");
+      document.getElementById("btnImportTrigger").addEventListener("click", () => importInput.click());
+      importInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!Array.isArray(parsed.workouts)) throw new Error("Inválido");
+            state = {
+              seasons: Array.isArray(parsed.seasons) && parsed.seasons.length ? parsed.seasons : ["2027"],
+              activeSeason: parsed.activeSeason || "2027",
+              workouts: parsed.workouts.map((w) => ({ ...w, disc: migrateDisc(w.disc) })),
+              recoveries: Array.isArray(parsed.recoveries) ? parsed.recoveries : []
+            };
+            saveState();
+            showToast("Copia JSON importada");
+          } catch {
+            showToast("El archivo JSON no es válido");
+          } finally {
+            importInput.value = "";
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      function renderAll() {
+        renderSeasonSelect();
+        renderWorkouts();
+        renderCharts();
+        renderRecovery();
+      }
+
+      renderAll();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+      }
+    </script>
+  </body>
+</html>
